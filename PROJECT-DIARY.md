@@ -165,6 +165,29 @@ This file is the source of truth for project progress. Add a dated entry after e
 6. Run the I2C scanner/LCD and buzzer tests after electrical checks.
 7. Compile the integrated sketch and report the first error/result.
 
+### 2026-12-03 — Complete connection guide for school lab and AI handoff
+
+**Completed**
+- Added `docs/COMPLETE-WIRING-GUIDE.md` as the master wiring reference.
+- Documented every planned connection for the NodeMCU-style ESP8266, RC522, I2C LCD, buzzer, USB cable and breadboard.
+- Added the D-label-to-GPIO mapping and distinguished RC522 SDA/SS from LCD I2C SDA.
+- Added common-ground and breadboard terminal-strip/power-rail instructions.
+- Added power, boot-strap pin, LCD I2C voltage and buzzer current precautions.
+- Added the exact staged connection/test order and a troubleshooting table.
+- Added a dedicated handoff contract for another AI or the school computer agent: read the guide, preserve the pin plan, do not guess missing hardware facts, and record only verified tests.
+- Linked the master guide from the README and made HARDWARE-CONNECTIONS.md a short entry point to avoid conflicting wiring instructions.
+
+**Important unresolved physical checks**
+- The NodeMCU board family is identified from the clear supplied reference photo, but the exact physical revision and USB bridge chip still need checking.
+- Confirm that the cable end is micro-USB; a square USB-B printer connector does not fit the pictured board.
+- LCD VCC remains intentionally unassigned until the backpack and I2C pull-up voltage are identified.
+- Buzzer remains conditional until its type and current rating are known.
+- D8/ GPIO15 and D4/GPIO2 boot-strap behavior must be considered during the physical test.
+
+**Verification**
+- Guide and README commits were verified in the private repository.
+- No physical connection has been marked PASS.
+
 ## Rules for future entries
 
 - Record only work actually completed and tests actually performed.
