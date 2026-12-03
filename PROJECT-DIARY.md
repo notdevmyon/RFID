@@ -10,6 +10,7 @@ This file is the source of truth for project progress. Add a dated entry after e
 - **Output:** I2C LCD and buzzer.
 - **Backend:** Google Apps Script connected to Google Sheets.
 - **IDE:** Arduino IDE 2 recommended; installation pending.
+- **Board reference:** NodeMCU-style ESP8266 with ESP-12E/ESP-12F family module; clear reference shows D0–D8 labels and micro-USB. Exact physical revision still needs confirmation.
 - **Firmware:** Initial ESP8266 source and diagnostic sketches are committed; not yet compiled or hardware-tested.
 - **Backend:** Initial Google Apps Script source is committed; not yet deployed or tested against a real spreadsheet.
 - **Progress reported by team:** Earlier code was not present in the repository when inspected; the new starter baseline is now in GitHub.
@@ -120,6 +121,48 @@ This file is the source of truth for project progress. Add a dated entry after e
 4. Test the ESP8266 alone over USB/Serial.
 5. Test RC522, LCD and buzzer individually before integrating.
 6. Agree on attendance edge cases before implementing final attendance logic.
+
+### 2026-12-03 — Board analysis, firmware polish and breadboard guide
+
+**Completed**
+- Inspected the readable Quartz Components board reference. It matches a NodeMCU-style ESP8266 development board with an ESP-12E/ESP-12F family module, D0–D8 labels, RST/FLASH buttons and micro-USB.
+- Recorded that USB-to-serial bridge chips vary by revision; the clear photo appears to show CP2102, while other clones may use CH340.
+- Recorded that the supplied first two image URLs could not be loaded by the image viewer; board identification is based on the readable third photo plus official NodeMCU pin documentation.
+- Updated the integrated firmware with friendlier 16x2 LCD status messages, Wi-Fi auto-reconnect configuration, reader-detection retry and explicit offline/reader-unavailable messages.
+- Changed HTTP redirect handling to force-follow for the Apps Script POST flow.
+- Improved Apps Script numeric setting handling so malformed work-duration/cooldown values fall back safely.
+- Removed line and block comments from the firmware, configuration template, diagnostic sketches and Apps Script source as requested.
+- Added `docs/BREADBOARD-SETUP.md` with the NodeMCU map, breadboard layout, staged connections, safety checks and Hinglish catboy walkthrough.
+- Added `docs/INSTALLATION-AND-FIRST-TEST.md` with Arduino IDE setup, the NodeMCU board profile, required libraries, USB port checks and the first upload.
+- Updated hardware, development setup, firmware README and root README to link the new guides.
+
+**Current pin plan**
+- RC522: D8/SS, D5/SCK, D6/MISO, D7/MOSI, D0/RST, 3V3 and GND.
+- LCD: D2/SDA, D1/SCL and GND; LCD supply is intentionally not finalized until its backpack voltage/pull-ups are checked.
+- Buzzer: D4 signal and GND only after its type/current is confirmed.
+
+**Review findings and caveats**
+- D8/GPIO15, D3/GPIO0 and D4/GPIO2 are ESP8266 boot-strap pins. Their startup levels matter; the guide documents the required levels and troubleshooting.
+- The board photo uses micro-USB. A square-ended USB-B printer cable would not fit; check the actual cable connector before school.
+- The buzzer sketch uses `tone()` and assumes a suitable passive piezo buzzer.
+- Firmware still uses BearSSL `setInsecure()` for the first Apps Script demo; TLS certificate authentication is not yet implemented.
+- The Apps Script backend still supports one check-in and one check-out per UID per date. Overnight shifts and multiple daily shifts remain outside the current scope.
+
+**Verification**
+- All tracked firmware and Apps Script source files were checked for remaining line/block comments; none were found.
+- Apps Script source passed a JavaScript syntax parse after the settings changes.
+- Arduino firmware has NOT been compiled with Arduino IDE/ESP8266 toolchain.
+- No physical board, LCD, RC522 or buzzer tests have been performed.
+- Apps Script has NOT been deployed against the team's spreadsheet.
+
+**Next**
+1. Confirm the actual board label and USB connector at school.
+2. Install Arduino IDE 2 and the ESP8266 board package using the new easy guide.
+3. Run the Serial test with the board only.
+4. Test the RC522 separately.
+5. Send photos of the LCD backpack and buzzer before connecting either.
+6. Run the I2C scanner/LCD and buzzer tests after electrical checks.
+7. Compile the integrated sketch and report the first error/result.
 
 ## Rules for future entries
 
