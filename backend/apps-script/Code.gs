@@ -81,7 +81,7 @@ function doPost(e) {
     const timeZone = settings.TIME_ZONE || Session.getScriptTimeZone() || "Asia/Kolkata";
     const now = new Date();
     const dateKey = Utilities.formatDate(now, timeZone, "yyyy-MM-dd");
-    const cooldownSeconds = Math.max(0, Number(settings.SCAN_COOLDOWN_SECONDS || 5));
+    const cooldownSeconds = Math.min(60, Math.floor(Math.max(0, Number(settings.SCAN_COOLDOWN_SECONDS || 5))));
 
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(8000)) {
