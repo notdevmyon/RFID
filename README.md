@@ -10,6 +10,10 @@ A school-scale RFID attendance prototype using a NodeMCU-style ESP8266, MFRC522 
 - **Documentation:** Easy installation, hardware connections and breadboard guides are available.
 - **Verification:** Apps Script syntax has been checked. Firmware compilation, Apps Script deployment and physical hardware tests are still pending.
 
+## Download for a school computer or pendrive
+
+Log in to GitHub, open the repository, choose **Code → Download ZIP**, extract the folder and copy it to the pendrive. You can also use the [main branch ZIP](https://github.com/notdevmyon/RFID/archive/refs/heads/main.zip) while signed in.
+
 ## Start here
 
 1. Read [PROJECT-DIARY.md](PROJECT-DIARY.md).
