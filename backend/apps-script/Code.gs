@@ -304,8 +304,13 @@ function setupProjectSheets() {
 
   const attendanceSheet = ss.getSheetByName("Attendance");
   if (attendanceSheet.getLastRow() > 1) {
-    attendanceSheet.getRange(2, 6, attendanceSheet.getLastRow() - 1, 1)
-      .setNumberFormat("[h]:mm");
+    const attendanceHeaders = headerMap_(attendanceSheet);
+    attendanceSheet.getRange(
+      2,
+      attendanceHeaders["WORKED TIME"],
+      attendanceSheet.getLastRow() - 1,
+      1
+    ).setNumberFormat("[h]:mm");
   }
 
   console.log("RFID attendance sheets are ready: " + ss.getName());
