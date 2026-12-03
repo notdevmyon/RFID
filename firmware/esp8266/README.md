@@ -1,38 +1,36 @@
 # ESP8266 Firmware
 
-## Folder layout
+## Project files
 
 - `RFID_Attendance/` — integrated attendance firmware.
 - `tests/01_ESP8266_Serial_Test/` — USB, upload and Serial Monitor test.
-- `tests/02_I2C_Scanner/` — finds connected I2C devices and the LCD address.
-- `tests/03_LCD_Test/` — checks the LCD after its address is known.
-- `tests/04_RC522_UID_Test/` — prints RFID card UIDs.
+- `tests/02_I2C_Scanner/` — finds the connected I2C address.
+- `tests/03_LCD_Test/` — checks the LCD.
+- `tests/04_RC522_UID_Test/` — prints card UIDs.
 - `tests/05_Buzzer_Test/` — checks buzzer output.
 
-Each test is a separate Arduino sketch. Open the folder containing the matching `.ino` file.
+## Start here
 
-## Arduino IDE libraries
+1. Read [the easy installation guide](../../docs/INSTALLATION-AND-FIRST-TEST.md).
+2. Read [the breadboard guide](../../docs/BREADBOARD-SETUP.md).
+3. Run the diagnostic sketches in order.
+4. Open the integrated sketch only after individual tests pass.
 
-Install these using Library Manager:
-- **MFRC522** — RFID reader library.
-- **LiquidCrystal I2C** — LCD library exposing `LiquidCrystal_I2C.h` and `lcd.init()`.
-- **ArduinoJson** — JSON serialization and parsing.
+## Required Arduino libraries
 
-The ESP8266 Arduino core supplies Wi-Fi, SPI, I2C, HTTPClient and BearSSL support. Install the ESP8266 board package through Boards Manager using the official ESP8266 Arduino Core documentation.
+- MFRC522 by miguelbalboa.
+- LiquidCrystal I2C by Frank de Brabander, with `LiquidCrystal_I2C.h` and `lcd.init()`.
+- ArduinoJson 7.x.
+
+The ESP8266 Arduino core supplies Wi-Fi, SPI, I2C, HTTPClient and BearSSL.
 
 ## Integrated firmware setup
 
-1. Open `RFID_Attendance/RFID_Attendance.ino`.
-2. Copy `config.example.h` to a new file named `config.h` in the same folder.
-3. Fill in Wi-Fi SSID/password, Apps Script Web App URL and API key.
-4. Select the exact ESP8266 board and port.
-5. Compile first. Upload only after the board and wiring are verified.
+Copy `config.example.h` to `config.h` in the same folder. Enter the Wi-Fi name/password, deployed Apps Script URL and matching API key. The local `config.h` is Git-ignored and must not be uploaded to GitHub.
 
-The local `config.h` is Git-ignored and must not be uploaded to GitHub.
+## Default NodeMCU pin plan
 
-## Default NodeMCU-style pin assumptions
-
-| ESP8266 label | GPIO | Connected signal |
+| ESP8266 label | GPIO | Signal |
 |---|---:|---|
 | D8 | 15 | RC522 SDA/SS |
 | D0 | 16 | RC522 RST |
@@ -43,23 +41,18 @@ The local `config.h` is Git-ignored and must not be uploaded to GitHub.
 | D1 | 5 | LCD SCL |
 | D4 | 2 | Buzzer signal |
 
-These are provisional defaults for a NodeMCU/Wemos-style ESP8266 board, not a verified pinout for the team's physical board. Confirm labels before wiring. The RC522 is a 3.3V device; do not power it from 5V.
+This is a NodeMCU-style pin map. Check the physical board before wiring. RC522 power is 3.3V only. The LCD voltage and buzzer type still need confirmation.
 
-## Important current limitations
+## LCD messages
 
-- The firmware expects an active or passive piezo-style buzzer compatible with a GPIO tone signal. Confirm the actual buzzer type/rating.
-- LCD I2C address defaults to 0x27. Run the I2C scanner and change `LCD_I2C_ADDRESS` if necessary.
-- The main firmware currently uses BearSSL `setInsecure()` to simplify the first Apps Script connection test. HTTPS traffic is encrypted, but the server certificate is not verified. Use only a trusted network and synthetic test records until CA validation is added.
-- The firmware does not keep an offline attendance queue. If Wi-Fi or the backend is unavailable, it displays an error and does not claim attendance was saved.
-- The backend has a configurable per-card scan cooldown. Confirm the chosen behavior during testing.
+The integrated firmware uses short status messages sized for a 16x2 LCD, such as ATTENDANCE HUB, CHECK-IN SAVED, CHECK-OUT SAVED, CARD NOT FOUND and PLEASE WAIT. The second line displays a short response from Apps Script.
 
-## Suggested school test order
+## Current limitations
 
-1. `01_ESP8266_Serial_Test`
-2. `02_I2C_Scanner`
-3. `03_LCD_Test`
-4. `04_RC522_UID_Test`
-5. `05_Buzzer_Test`
-6. Integrated attendance firmware
+- Firmware uses BearSSL `setInsecure()` for the first Apps Script demonstration. HTTPS is encrypted but the server certificate is not authenticated. Use a trusted network and synthetic records until CA validation is implemented.
+- There is no offline attendance queue.
+- The backend supports one check-in and one check-out per UID per date.
+- Demo Mode changes the required duration; it does not simulate timestamps.
+- Email warnings are disabled by default.
 
-Record the exact compile errors, Serial Monitor output, scanned test UIDs and result in `testing/TEST-RESULTS.md`. Use synthetic employee records only.
+Source files have had code comments removed as requested. Explanations are kept in the documentation.
