@@ -9,9 +9,11 @@ This file is the source of truth for project progress. Add a dated entry after e
 - **Reader:** MFRC522 / RC522 RFID module.
 - **Output:** I2C LCD and buzzer.
 - **Backend:** Google Apps Script connected to Google Sheets.
-- **IDE:** Not selected or installed yet.
-- **Progress reported by team:** Coding has started, but it is not working.
-- **Hardware access:** School lab, usually 3–4 hours per session.
+- **IDE:** Arduino IDE 2 recommended; installation pending.
+- **Firmware:** Initial ESP8266 source and diagnostic sketches are committed; not yet compiled or hardware-tested.
+- **Backend:** Initial Google Apps Script source is committed; not yet deployed or tested against a real spreadsheet.
+- **Progress reported by team:** Earlier code was not present in the repository when inspected; the new starter baseline is now in GitHub.
+- **Hardware access:** School lab, usually 3–4 hours per session; current work is being prepared remotely for the next school test session.
 - **Hardware constraint:** Use only the equipment already listed by the team. Do not propose replacements or major scope changes without asking.
 
 ## Confirmed hardware
@@ -43,6 +45,55 @@ This file is the source of truth for project progress. Add a dated entry after e
 7. If worked time is below the configured requirement, the backend can send a warning email. Demo Mode may shorten the wait for demonstrations.
 
 ## Diary entries
+
+### 2026-12-03 — Remote coding baseline created
+
+**Completed**
+- Added the integrated ESP8266 RFID attendance sketch at `firmware/esp8266/RFID_Attendance/RFID_Attendance.ino`.
+- Added a local-only configuration template. Real Wi-Fi credentials and API keys are excluded from Git.
+- Added five standalone diagnostic sketches: USB/Serial, I2C scanner, LCD, RC522 UID and buzzer.
+- Added the initial Google Apps Script backend at `backend/apps-script/Code.gs`.
+- Added spreadsheet setup, Script Properties, deployment and testing instructions.
+- Added a provisional NodeMCU-style pin map to the code and docs.
+- Updated the README, development setup, hardware notes, Apps Script documentation, troubleshooting log and test matrix.
+- Corrected UID separator normalization and adjusted the HTTP client timeout.
+
+**Current implementation behavior**
+- First accepted registered-card scan for a date records check-in.
+- Second accepted scan records check-out and worked duration.
+- Further scans after checkout return ALREADY_COMPLETED.
+- Unknown UIDs are recorded once in New-User; later scans update last-seen and scan count.
+- Demo Mode switches the threshold to DEMO_WORK_MINUTES.
+- Warning email is disabled by default and requires explicit settings.
+- A configurable 5-second per-card scan cooldown is present.
+
+**Important assumptions / not yet approved by physical test**
+- Default pin labels assume a NodeMCU/Wemos-style ESP8266. The actual board has not been identified.
+- LCD I2C address defaults to 0x27 and dimensions default to 16x2.
+- Buzzer code assumes a piezo-style buzzer suitable for a GPIO tone signal.
+- The current attendance model is one row per UID per date: one check-in and one check-out. Overnight shifts and multiple shifts per day are not implemented.
+- The default normal work threshold is 0 minutes, so warning emails stay disabled until the team configures a threshold.
+- Demo work threshold defaults to 1 minute.
+- Scan cooldown defaults to 5 seconds.
+- Initial firmware uses HTTPS with server certificate validation disabled for the first school demo. Use a trusted network and synthetic data only until certificate validation is added.
+
+**Verification**
+- GitHub writes and repository contents were verified.
+- Firmware has NOT been compiled with Arduino IDE/ESP8266 toolchain.
+- No modules have been connected or tested.
+- Apps Script has NOT been deployed or run against a spreadsheet.
+- No test is marked PASS until the team confirms it on hardware.
+
+**Next school-session tasks**
+1. Confirm exact ESP8266 board model and pin labels.
+2. Install Arduino IDE 2 and the ESP8266 core.
+3. Compile/upload the Serial test with the board only.
+4. Run I2C scanner and record the LCD address.
+5. Test the LCD, RC522 and buzzer independently.
+6. Configure/deploy Apps Script using synthetic test data.
+7. Compile and test the integrated sketch only after the individual modules pass.
+8. Send exact error logs and outcomes so the code can be updated.
+
 
 ### 2026-12-03 — Project kickoff and repository inspection
 
