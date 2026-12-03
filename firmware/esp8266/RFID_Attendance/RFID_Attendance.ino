@@ -220,7 +220,7 @@ bool postUidToBackend(const String &uid) {
   // not authenticate Google's TLS certificate. Replace with CA validation
   // before using real personal or attendance data.
   secureClient.setInsecure();
-  secureClient.setTimeout(API_TIMEOUT_MS / 1000);
+  secureClient.setTimeout(API_TIMEOUT_MS);
 
   HTTPClient http;
   http.setTimeout(API_TIMEOUT_MS);
