@@ -54,6 +54,7 @@ This file is the source of truth for project progress. Add a dated entry after e
 - Added five standalone diagnostic sketches: USB/Serial, I2C scanner, LCD, RC522 UID and buzzer.
 - Added the initial Google Apps Script backend at `backend/apps-script/Code.gs`.
 - Added spreadsheet setup, Script Properties, deployment and testing instructions.
+- Updated spreadsheet setup to append missing required headers without overwriting existing column data.
 - Added a provisional NodeMCU-style pin map to the code and docs.
 - Updated the README, development setup, hardware notes, Apps Script documentation, troubleshooting log and test matrix.
 - Corrected UID separator normalization and adjusted the HTTP client timeout.
@@ -79,6 +80,7 @@ This file is the source of truth for project progress. Add a dated entry after e
 
 **Verification**
 - GitHub writes and repository contents were verified.
+- Apps Script JavaScript syntax and the Apps Script manifest JSON were parsed successfully; this is not an execution test in Google's runtime.
 - Firmware has NOT been compiled with Arduino IDE/ESP8266 toolchain.
 - No modules have been connected or tested.
 - Apps Script has NOT been deployed or run against a spreadsheet.
