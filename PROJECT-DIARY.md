@@ -188,6 +188,29 @@ This file is the source of truth for project progress. Add a dated entry after e
 - Guide and README commits were verified in the private repository.
 - No physical connection has been marked PASS.
 
+### 2026-12-03 — Friend-share code-only handoff folder
+
+**Completed**
+- Created `friend-share/` for sharing source code with a teammate.
+- Added the integrated ESP8266 attendance sketch and safe `config.example.h` template.
+- Added all five standalone hardware diagnostic sketches.
+- Added the Google Apps Script backend and its project manifest.
+- Added one short `EXPLANATION.md` describing the folder contents, setup, safety notes and project verification status.
+- Linked the folder from the main README.
+- Compared all nine copied source/config files against their main project counterparts; every copy matches exactly.
+- Confirmed that no local `config.h` containing Wi-Fi/API secrets is present in the handoff folder.
+
+**Handoff contents**
+- `friend-share/esp8266/`
+- `friend-share/apps-script/`
+- `friend-share/EXPLANATION.md`
+
+**Verification**
+- All 10 expected handoff files are present in GitHub.
+- All nine code/config copies match their canonical project files.
+- No secrets file was copied.
+- Firmware/hardware verification status is unchanged: not yet compiled or physically tested.
+
 ## Rules for future entries
 
 - Record only work actually completed and tests actually performed.
