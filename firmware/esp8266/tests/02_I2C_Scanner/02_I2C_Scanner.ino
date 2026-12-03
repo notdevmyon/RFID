@@ -1,6 +1,3 @@
-// NodeMCU-style default: SDA=D2, SCL=D1.
-// Change these constants only after confirming your board pin labels.
-
 #include <Wire.h>
 
 const uint8_t I2C_SDA_PIN = D2;
@@ -32,11 +29,11 @@ void loop() {
   }
 
   if (found == 0) {
-    Serial.println("No I2C devices found. Check power, GND, SDA and SCL.");
+    Serial.println("No I2C devices found.");
   } else {
     Serial.print("Devices found: ");
     Serial.println(found);
-    Serial.println("Use the LCD address shown above in config.h.");
+    Serial.println("Set this address in config.h.");
   }
 
   delay(5000);
