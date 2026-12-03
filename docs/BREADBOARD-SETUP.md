@@ -157,3 +157,29 @@ Only combine modules after their individual test sketches pass. Then configure t
 - Test one module at a time?
 
 Slow and clean wiring saves a lot of “why is nothing working” drama.
+
+## 10. Catboy explains it in Hinglish
+
+Okay, tiny engineer, ab breadboard ko simple way mein samjho.
+
+**Breadboard = temporary connection board.** Isme holes random nahi hain. Usually ek row ke 5 holes andar se connected hote hain. Matlab us group ke kisi bhi hole mein jumper lagao, same electrical point milta hai. Centre wali khaali line ke across connection nahi hota — left aur right side separate hain.
+
+**Power rail hai toh use karo, warna assume mat karo.** Red line usually positive hoti hai aur blue line usually GND. Mini breadboard mein rails ho bhi sakti hain, nahi bhi. Agar rail beech mein split hai toh ek end ka 3.3V doosre end tak automatically nahi jayega.
+
+**NodeMCU ko force mat karna.** Agar board breadboard ke upar fit nahi ho raha, usko side mein rakho. Jumper wires se D-pins connect karo. Zor lagake pins ghusana is not engineering, it's board damage speedrun.
+
+**Power ka simple rule:** ESP8266 ka 3V3 pin RC522 ke VCC ko jayega. RC522 ko VIN ya 5V bilkul nahi. Sabka GND common hona chahiye. USB cable unplug karke hi wire move karna.
+
+**Abhi LCD ko hold pe rakho.** LCD ke piche I2C backpack ka voltage check karna zaroori hai. Agar uske SDA/SCL par 5V pull-up hai, ESP8266 ko damage ho sakta hai. Photo bheje bina uska VCC connect mat karna.
+
+**Buzzer bhi pehle identify hoga.** Code passive piezo buzzer ke liye tone generate karta hai. Active buzzer ya high-current buzzer ko direct GPIO se connect karne ka guess nahi karenge.
+
+### School lab mein exact order
+
+1. **Only NodeMCU:** USB connect karo, Serial test upload karo. Serial Monitor 115200 baud pe kholo.
+2. **Only RC522:** USB unplug karo, table ke according wires lagao, double-check karo, phir power do. UID test run karo.
+3. **LCD:** sirf voltage/pull-up confirm hone ke baad connect karo. Pehle I2C scanner, then LCD test.
+4. **Buzzer:** type/rating confirm karo, then buzzer test.
+5. **Full system:** sab individual tests pass hone ke baad main attendance sketch upload karo.
+
+One step at a time, okay? Catboy rule: ek time pe ek module, warna bug ka culprit identify karna mushkil ho jaata hai.
