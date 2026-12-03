@@ -1,6 +1,3 @@
-// Default assumes a small piezo buzzer on D4 of a NodeMCU-style board.
-// Do not connect a high-current buzzer directly to an ESP8266 GPIO.
-
 const uint8_t BUZZER_PIN = D4;
 
 void setup() {
