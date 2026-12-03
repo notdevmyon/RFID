@@ -1,57 +1,86 @@
 # Hardware Connections
 
-**Status: Provisional pin plan only. The team's physical board and modules have not been inspected, so do not treat this as a confirmed wiring diagram.**
+## Board identification
 
-The integrated sketch currently defaults to a NodeMCU/Wemos-style ESP8266 pin map. If the actual board uses a different layout, update the pin definitions in `firmware/esp8266/RFID_Attendance/config.example.h` and the diagnostic sketches before wiring.
+The clearest supplied reference photo shows a **NodeMCU-style ESP8266 development board**, using an ESP-12E/ESP-12F family Wi-Fi module. It has two rows of header pins, D0–D8 labels, RX/TX, 3V3, GND, VIN, RST/FLASH buttons and a micro-USB connector.
 
-## Provisional NodeMCU-style pin map
+The Quartz Components reference photo appears to show a CP2102 USB-to-serial bridge. Other NodeMCU clones may use CH340, so check the exact chip on the board you receive. The first two supplied image URLs could not be opened by the image viewer; the clear third photo is the basis for this board identification.
 
-| ESP8266 board label | GPIO | Module pin | Component |
-|---|---:|---|---|
-| D8 | 15 | SDA / SS | RC522 |
-| D0 | 16 | RST | RC522 |
-| D5 | 14 | SCK | RC522 |
-| D6 | 12 | MISO | RC522 |
-| D7 | 13 | MOSI | RC522 |
-| D2 | 4 | SDA | I2C LCD |
-| D1 | 5 | SCL | I2C LCD |
-| D4 | 2 | Signal | Buzzer |
+Use **NodeMCU 1.0 (ESP-12E Module)** in Arduino IDE if your physical board has the same NodeMCU-style pin labels.
 
-RC522 IRQ is not used. The RC522 pin labelled SDA is its SPI chip-select/SS pin in this wiring, not the LCD's I2C SDA line.
+References:
+- [NodeMCU ESP8266 board documentation](https://arduino-esp8266.readthedocs.io/en/latest/boards.html)
+- [ESP8266 boot-mode requirements](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html)
 
-## Electrical rules
+## NodeMCU pin mapping
 
-- ESP8266 GPIO uses 3.3V logic. Do not apply 5V to ESP8266 GPIO pins.
-- MFRC522 modules should be powered from 3.3V. Never connect RC522 VCC to 5V.
-- Connect grounds together where modules are powered from the same board.
-- GPIO15/D8 is a boot-strap pin and must remain LOW during boot; if the connected reader/module interferes with booting, stop and report it before trying alternate wiring.
-- GPIO16/D0 is used as the RC522 reset output in the current default map.
-- GPIO2/D4 is a boot-strap pin and must be HIGH during boot. Do not use a buzzer or wiring arrangement that pulls it LOW during reset.
-- The buzzer default is a GPIO tone output. Confirm the buzzer type and current rating. Do not connect a high-current buzzer directly to a GPIO.
-- The LCD backpack's VCC and SDA/SCL pull-up voltage must be checked. Some backpacks pull I2C lines up to 5V, which must not be allowed to reach ESP8266 GPIO. Do not assume VIN/5V is safe for the signal pins.
-- Disconnect USB power before changing breadboard wiring.
+| Board label | ESP8266 GPIO | Function |
+|---|---:|---|
+| D0 | GPIO16 | General digital I/O |
+| D1 | GPIO5 | General digital I/O / I2C SCL in this project |
+| D2 | GPIO4 | General digital I/O / I2C SDA in this project |
+| D3 | GPIO0 | Boot-strap pin |
+| D4 | GPIO2 | Boot-strap pin; may also drive onboard LED |
+| D5 | GPIO14 | SPI SCK |
+| D6 | GPIO12 | SPI MISO |
+| D7 | GPIO13 | SPI MOSI |
+| D8 | GPIO15 | SPI SS / boot-strap pin |
+| RX | GPIO3 | UART receive |
+| TX | GPIO1 | UART transmit |
+| 3V3 | — | Regulated 3.3V output |
+| GND | — | Ground |
+| VIN / VU | — | USB/external supply rail depending on board revision; not for RC522 |
 
-## Interfaces
+## Project pin plan
 
-- RC522 ↔ ESP8266: SPI (SCK, MOSI, MISO, SS, RST).
-- I2C LCD ↔ ESP8266: I2C (SDA, SCL).
-- Buzzer ↔ ESP8266: one suitable GPIO and ground.
+| Component pin | NodeMCU pin | GPIO |
+|---|---|---:|
+| RC522 SDA / SS | D8 | 15 |
+| RC522 SCK | D5 | 14 |
+| RC522 MOSI | D7 | 13 |
+| RC522 MISO | D6 | 12 |
+| RC522 RST | D0 | 16 |
+| RC522 VCC | 3V3 | — |
+| RC522 GND | GND | — |
+| LCD SDA | D2 | 4 |
+| LCD SCL | D1 | 5 |
+| LCD GND | GND | — |
+| Buzzer signal | D4 | 2 |
+| Buzzer GND | GND | — |
 
-## Before final wiring
+The RC522 pin marked SDA is being used as SPI chip-select (SS), not as I2C SDA. Leave the RC522 IRQ pin unconnected.
 
-1. Photograph the top of the ESP8266 board so its model and pin labels are readable.
-2. Photograph the front and back of the RC522 module.
-3. Photograph the LCD backpack and its labels.
-4. Photograph the buzzer and any printed rating/markings.
-5. Confirm whether the LCD is 16x2 or 20x4 and use the I2C scanner to find its address.
-6. Confirm which board model is selected in Arduino IDE.
+The current integrated firmware and diagnostic sketches use this pin plan. If the physical board has different labels, stop and confirm before changing the configuration.
 
-## Test order
+## Important electrical checks
 
-1. ESP8266 USB/Serial test with no external modules.
-2. LCD I2C scan and display test.
-3. RC522 UID read test.
-4. Buzzer test.
-5. Integrated firmware test.
+- ESP8266 GPIO signals are 3.3V logic. Never apply 5V to a GPIO.
+- The RC522 must be powered from 3V3. Never connect its VCC to VIN, VU or 5V.
+- GPIO15/D8 must be LOW at startup for normal flash boot.
+- GPIO0/D3 and GPIO2/D4 must be HIGH at startup. Avoid external wiring that forces them LOW while powering up.
+- D4/GPIO2 can also be connected to an onboard LED on some NodeMCU boards.
+- The current buzzer output is D4. Confirm that the buzzer is a suitable low-current piezo buzzer and does not pull this pin LOW at startup.
+- The LCD I2C backpack's VCC and SDA/SCL pull-up voltage must be identified before it is connected. Many backpacks pull the I2C lines up to their supply voltage. ESP8266 GPIO must not receive 5V.
+- The team has not listed a logic-level shifter. Do not improvise a 5V LCD connection.
+- Connect all module grounds to the same GND reference.
+- Disconnect USB power before changing any jumper wires.
 
-Do not mark a connection as verified until the team has physically tested it.
+## Breadboard layout
+
+Read [BREADBOARD-SETUP.md](BREADBOARD-SETUP.md) before wiring. It explains the connected five-hole groups, centre gap, power rails, the small-board placement and the staged connection order.
+
+## Current wiring status
+
+The NodeMCU-style board profile is identified from the reference photo, but the physical board and modules have not yet been tested together.
+
+The RC522 signal pin plan is documented. The LCD supply/pull-up voltage and buzzer type still need confirmation before those parts are powered.
+
+## Test sequence
+
+1. ESP8266 USB/Serial test with no modules connected.
+2. RC522 UID test, using 3.3V power.
+3. LCD I2C scan and display test after voltage checks.
+4. Buzzer test after type/current check.
+5. Integrated firmware test after individual tests pass.
+
+Do not mark a connection as verified until the team confirms it on the physical setup.
