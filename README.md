@@ -17,10 +17,11 @@ Log in to GitHub, open the repository, choose **Code → Download ZIP**, extract
 ## Start here
 
 1. Read [PROJECT-DIARY.md](PROJECT-DIARY.md).
-2. **Before wiring, read [COMPLETE WIRING GUIDE](docs/COMPLETE-WIRING-GUIDE.md).** It is the master reference for every board/module connection and includes instructions for school lab helpers and other AI assistants.
-3. Follow [Easy installation and first test](docs/INSTALLATION-AND-FIRST-TEST.md).
-4. Follow [Breadboard setup](docs/BREADBOARD-SETUP.md).
-5. Check [Hardware connections](docs/HARDWARE-CONNECTIONS.md).
+2. Review [the supplied ESP32 tutorial comparison](docs/VIDEO-TUTORIAL-COMPARISON.md) before borrowing code from other tutorials.
+3. **Before wiring, read [COMPLETE WIRING GUIDE](docs/COMPLETE-WIRING-GUIDE.md).** It is the master reference for every board/module connection and includes instructions for school lab helpers and other AI assistants.
+4. Follow [Easy installation and first test](docs/INSTALLATION-AND-FIRST-TEST.md).
+5. Follow [Breadboard setup](docs/BREADBOARD-SETUP.md).
+6. Check [Hardware connections](docs/HARDWARE-CONNECTIONS.md).
 5. Review [Project overview](docs/PROJECT-OVERVIEW.md).
 6. Follow [Apps Script setup](backend/apps-script/README.md).
 7. Record actual outcomes in [Test results](testing/TEST-RESULTS.md).
