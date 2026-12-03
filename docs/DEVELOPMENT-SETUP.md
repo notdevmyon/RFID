@@ -24,13 +24,13 @@ https://arduino.esp8266.com/stable/package_esp8266com_index.json
 
 4. Open Boards Manager.
 5. Search for **esp8266**.
-6. Install the ESP8266 platform.
+6. Install the ESP8266 platform. The official repository currently marks core **3.1.2** as its latest release; use that stable release unless a later stable version is shown in Boards Manager.
 7. Select the exact board model under Tools > Board. The code's default pin labels assume NodeMCU/Wemos-style D-pin labels; do not select a board at random.
 
 ## Step 2 — Install the libraries
 
 Use Library Manager to install:
-- **MFRC522** — for the RC522 RFID reader.
+- **MFRC522** — for the RC522 RFID reader. The library documentation lists ESP8266 compatibility: https://github.com/MajenkoLibraries/MFRC522
 - **LiquidCrystal I2C** — select a version that provides `LiquidCrystal_I2C.h` and the `lcd.init()` method.
 - **ArduinoJson** — version 7.x for request/response JSON.
 
