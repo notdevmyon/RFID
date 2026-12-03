@@ -412,7 +412,7 @@ function headerMap_(sheet) {
 }
 
 function normalizeUid_(value) {
-  const uid = String(value || "").replace(/[\\s:-]/g, "").toUpperCase();
+  const uid = String(value || "").replace(/[\s:-]/g, "").toUpperCase();
   return /^[0-9A-F]{8,20}$/.test(uid) ? uid : "";
 }
 
