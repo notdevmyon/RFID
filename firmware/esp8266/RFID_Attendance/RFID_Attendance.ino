@@ -1,17 +1,3 @@
-/*
- * RFID Attendance System — ESP8266 firmware
- * Target: ESP8266 Arduino core, NodeMCU-style pin labels by default.
- *
- * IMPORTANT:
- * - Copy config.example.h to config.h and fill in your own values.
- * - config.h is ignored by Git and must never be committed.
- * - Verify the physical board and wiring before powering the circuit.
- * - RC522 must use 3.3V. Never connect its VCC to 5V.
- * - HTTPS certificate verification is disabled for the initial Apps Script
- *   demo integration. Use a trusted network and do not reuse this setup for
- *   sensitive data until certificate validation is configured.
- */
-
 #include <Arduino.h>
 #include <SPI.h>
 #include <Wire.h>
@@ -41,7 +27,7 @@
 #endif
 
 #ifndef RFID_SS_PIN
-#error "Set the pin values in config.h for your ESP8266 board."
+#error "Set RFID_SS_PIN in config.h."
 #endif
 
 #ifndef RFID_RST_PIN
@@ -96,9 +82,11 @@ MFRC522 rfid(RFID_SS_PIN, RFID_RST_PIN);
 LiquidCrystal_I2C lcd(LCD_I2C_ADDRESS, LCD_COLUMNS, LCD_ROWS);
 
 unsigned long lastWifiAttempt = 0;
+unsigned long lastReaderRetryAt = 0;
 unsigned long lastCardScanAt = 0;
 String lastCardUid;
 bool waitingForCardRemoval = false;
+bool readerReady = false;
 
 void printLcdLine(uint8_t row, const String &message) {
   lcd.setCursor(0, row);
@@ -120,6 +108,14 @@ void showMessage(const String &line1, const String &line2) {
   }
 }
 
+void showReadyScreen() {
+  if (WiFi.status() == WL_CONNECTED) {
+    showMessage("ATTENDANCE HUB", "Tap your card");
+  } else {
+    showMessage("NETWORK OFFLINE", "Tap to reconnect");
+  }
+}
+
 void beep(uint16_t frequency = 2000, uint16_t durationMs = 100) {
 #if BUZZER_ENABLED
   tone(BUZZER_PIN, frequency, durationMs);
@@ -136,7 +132,7 @@ void successBeep() {
 }
 
 void errorBeep() {
-  beep(500, 250);
+  beep(600, 180);
 }
 
 String getUidString() {
@@ -154,13 +150,27 @@ String getUidString() {
   return uid;
 }
 
+bool isConfigurationReady() {
+  const String ssid = WIFI_SSID;
+  const String password = WIFI_PASSWORD;
+  const String endpoint = APPS_SCRIPT_URL;
+  const String key = API_KEY;
+
+  return ssid.length() > 0 &&
+         password.length() > 0 &&
+         endpoint.startsWith("https://") &&
+         endpoint.indexOf("DEPLOYMENT_ID") < 0 &&
+         key.length() >= 16 &&
+         key.indexOf("CHANGE_ME") < 0;
+}
+
 bool connectToWifi(bool showUi) {
   if (WiFi.status() == WL_CONNECTED) {
     return true;
   }
 
   if (showUi) {
-    showMessage("Connecting WiFi", "Please wait...");
+    showMessage("CONNECTING WIFI", "Please wait...");
   }
 
   WiFi.mode(WIFI_STA);
@@ -177,58 +187,109 @@ bool connectToWifi(bool showUi) {
     Serial.print(F("WiFi connected. IP: "));
     Serial.println(WiFi.localIP());
     if (showUi) {
-      showMessage("WiFi connected", WiFi.localIP().toString());
-      delay(900);
+      showMessage("WIFI CONNECTED", "System is ready");
+      delay(800);
     }
     return true;
   }
 
   Serial.println(F("WiFi connection failed."));
   if (showUi) {
-    showMessage("WiFi unavailable", "Check settings");
+    showMessage("WIFI UNAVAILABLE", "Check network");
     errorBeep();
   }
   return false;
 }
 
-bool isConfigurationReady() {
-  const String ssid = WIFI_SSID;
-  const String password = WIFI_PASSWORD;
-  const String endpoint = APPS_SCRIPT_URL;
-  const String key = API_KEY;
+bool initializeReader() {
+  rfid.PCD_Init();
+  delay(50);
 
-  return ssid.length() > 0 &&
-         password.length() > 0 &&
-         endpoint.startsWith("https://") &&
-         endpoint.indexOf("DEPLOYMENT_ID") < 0 &&
-         key.length() >= 16 &&
-         key.indexOf("CHANGE_ME") < 0;
+  const byte version = rfid.PCD_ReadRegister(rfid.VersionReg);
+  Serial.print(F("RC522 version: 0x"));
+  Serial.println(version, HEX);
+
+  readerReady = version != 0x00 && version != 0xFF;
+  lastReaderRetryAt = millis();
+
+  if (readerReady) {
+    showMessage("READER CONNECTED", "RFID is ready");
+    delay(700);
+    return true;
+  }
+
+  showMessage("READER NOT FOUND", "Check RC522 wires");
+  Serial.println(F("RC522 did not respond."));
+  return false;
+}
+
+void showApiResult(const String &status, const String &message) {
+  String title = "REQUEST FAILED";
+  String detail = message;
+
+  if (status == "CHECKED_IN") {
+    title = "CHECK-IN SAVED";
+    successBeep();
+  } else if (status == "CHECKED_OUT") {
+    title = "CHECK-OUT SAVED";
+    successBeep();
+  } else if (status == "UNKNOWN_CARD") {
+    title = "CARD NOT FOUND";
+    errorBeep();
+  } else if (status == "ALREADY_COMPLETED") {
+    title = "DAY COMPLETED";
+    detail = "Already marked";
+    errorBeep();
+  } else if (status == "DUPLICATE_SCAN") {
+    title = "PLEASE WAIT";
+    detail = "Then tap again";
+    errorBeep();
+  } else if (status == "BUSY") {
+    title = "SYSTEM BUSY";
+    detail = "Please try again";
+    errorBeep();
+  } else if (status == "UNAUTHORIZED") {
+    title = "DEVICE BLOCKED";
+    detail = "Check API key";
+    errorBeep();
+  } else if (status == "INVALID_UID") {
+    title = "INVALID CARD";
+    detail = "Try another card";
+    errorBeep();
+  } else if (status == "ATTENDANCE_ERROR") {
+    title = "RECORD ISSUE";
+    detail = "Ask admin to check";
+    errorBeep();
+  } else {
+    errorBeep();
+  }
+
+  showMessage(title, detail);
+  delay(1800);
+  showReadyScreen();
 }
 
 bool postUidToBackend(const String &uid) {
   if (WiFi.status() != WL_CONNECTED && !connectToWifi(true)) {
+    showMessage("NETWORK OFFLINE", "Try again shortly");
     return false;
   }
 
-  showMessage("Card: " + uid, "Sending...");
+  showMessage("CARD DETECTED", "Connecting...");
   Serial.print(F("Sending UID: "));
   Serial.println(uid);
 
   BearSSL::WiFiClientSecure secureClient;
-
-  // Initial school-demo convenience. This encrypts the connection but does
-  // not authenticate Google's TLS certificate. Replace with CA validation
-  // before using real personal or attendance data.
   secureClient.setInsecure();
   secureClient.setTimeout(API_TIMEOUT_MS);
 
   HTTPClient http;
   http.setTimeout(API_TIMEOUT_MS);
-  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+  http.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
 
   if (!http.begin(secureClient, APPS_SCRIPT_URL)) {
-    Serial.println(F("HTTP begin failed."));
-    showMessage("Server error", "Cannot start HTTPS");
+    Serial.println(F("HTTPS connection could not start."));
+    showMessage("SERVER UNAVAILABLE", "Check deployment");
     errorBeep();
     return false;
   }
@@ -254,7 +315,7 @@ bool postUidToBackend(const String &uid) {
   Serial.println(responseBody);
 
   if (httpCode <= 0) {
-    showMessage("Network error", "Try again");
+    showMessage("NETWORK ERROR", "Please try again");
     errorBeep();
     return false;
   }
@@ -263,29 +324,16 @@ bool postUidToBackend(const String &uid) {
   const DeserializationError jsonError = deserializeJson(response, responseBody);
 
   if (jsonError) {
-    showMessage("Invalid response", "Check Apps Script");
+    showMessage("INVALID RESPONSE", "Check Apps Script");
     errorBeep();
     return false;
   }
 
   const String status = response["status"] | "ERROR";
-  const String message = response["message"] | "Request failed";
+  const String message = response["message"] | "Please try again";
+  showApiResult(status, message);
 
-  showMessage(status, message);
-  if (status == "CHECKED_IN" || status == "CHECKED_OUT" ||
-      status == "UNKNOWN_CARD" || status == "ALREADY_COMPLETED") {
-    if (status == "UNKNOWN_CARD" || status == "ALREADY_COMPLETED") {
-      errorBeep();
-    } else {
-      successBeep();
-    }
-  } else {
-    errorBeep();
-  }
-
-  delay(1800);
-  showMessage("Ready to scan", "Tap your card");
-  return status != "ERROR" && status != "UNAUTHORIZED";
+  return (response["ok"] | false);
 }
 
 void setup() {
@@ -300,37 +348,29 @@ void setup() {
   Wire.begin(LCD_SDA_PIN, LCD_SCL_PIN);
   lcd.init();
   lcd.backlight();
-  showMessage("RFID Attendance", "Starting...");
+  showMessage("ATTENDANCE HUB", "Starting system");
 
   Serial.println();
-  Serial.println(F("RFID Attendance System"));
+  Serial.println(F("RFID Attendance Hub"));
   Serial.println(F("ESP8266 startup"));
 
+  WiFi.persistent(false);
+  WiFi.setAutoReconnect(true);
+
   SPI.begin();
-  rfid.PCD_Init();
-  delay(50);
-
-  byte version = rfid.PCD_ReadRegister(rfid.VersionReg);
-  Serial.print(F("RC522 version register: 0x"));
-  Serial.println(version, HEX);
-
-  if (version == 0x00 || version == 0xFF) {
-    showMessage("RC522 not found", "Check SPI wires");
-    Serial.println(F("WARNING: RC522 did not respond. Check wiring and 3.3V power."));
-    errorBeep();
-  } else {
-    showMessage("RC522 detected", "Starting WiFi...");
-    delay(700);
-  }
+  initializeReader();
 
   if (!isConfigurationReady()) {
-    showMessage("Setup required", "Edit config.h");
-    Serial.println(F("Configuration is incomplete. Copy config.example.h to config.h."));
+    showMessage("SETUP REQUIRED", "Edit config.h");
+    Serial.println(F("Configuration is incomplete."));
     return;
   }
 
-  connectToWifi(true);
-  showMessage("Ready to scan", "Tap your card");
+  if (connectToWifi(true)) {
+    showReadyScreen();
+  } else {
+    showMessage("NETWORK OFFLINE", "Tap to reconnect");
+  }
 }
 
 void loop() {
@@ -343,6 +383,17 @@ void loop() {
       millis() - lastWifiAttempt >= 10000UL) {
     lastWifiAttempt = millis();
     connectToWifi(false);
+    if (WiFi.status() == WL_CONNECTED) {
+      showReadyScreen();
+    }
+  }
+
+  if (!readerReady) {
+    if (millis() - lastReaderRetryAt >= 5000UL) {
+      initializeReader();
+    }
+    delay(50);
+    return;
   }
 
   if (waitingForCardRemoval) {
@@ -370,7 +421,10 @@ void loop() {
     errorBeep();
   } else if (uid == lastCardUid &&
              now - lastCardScanAt < LOCAL_SCAN_COOLDOWN_MS) {
-    Serial.println(F("Local duplicate scan ignored."));
+    showMessage("PLEASE WAIT", "Tap again shortly");
+    errorBeep();
+    delay(500);
+    showReadyScreen();
   } else {
     lastCardUid = uid;
     lastCardScanAt = now;
