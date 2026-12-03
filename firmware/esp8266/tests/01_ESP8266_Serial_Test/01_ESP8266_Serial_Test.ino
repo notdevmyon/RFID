@@ -1,12 +1,9 @@
-// Upload this first. It verifies that the board can compile, upload and
-// communicate over the USB serial connection. No external modules required.
-
 void setup() {
   Serial.begin(115200);
   delay(500);
   Serial.println();
   Serial.println("ESP8266 SERIAL TEST");
-  Serial.println("If this text appears, Serial Monitor is working.");
+  Serial.println("Serial Monitor is ready.");
   Serial.print("Chip ID: ");
   Serial.println(ESP.getChipId(), HEX);
   Serial.print("Flash size: ");
