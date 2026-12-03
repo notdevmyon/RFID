@@ -27,7 +27,7 @@ Current behavior is one row per UID per date. The first accepted scan creates th
 | POST | Role or post |
 | DEPARTMENT | Department |
 
-The UID should be stored as text, without spaces or punctuation. Example test UID: `04A1B2C3`.
+The UID should be stored as **Plain text**, without spaces or punctuation. Format the Employee UID column as Plain text before entering card IDs so leading zeroes are preserved. Example test UID: `04A1B2C3`.
 
 ## New-User
 
