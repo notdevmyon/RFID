@@ -26,7 +26,7 @@ The current backend returns JSON with:
 - `status`: a machine-readable result.
 - `message`: short LCD-friendly text.
 
-Current statuses include `CHECKED_IN`, `CHECKED_OUT`, `UNKNOWN_CARD`, `ALREADY_COMPLETED`, `DUPLICATE_SCAN`, `UNAUTHORIZED`, `INVALID_UID`, `BUSY` and `ERROR`.
+Current statuses include `CHECKED_IN`, `CHECKED_OUT`, `UNKNOWN_CARD`, `ALREADY_COMPLETED`, `DUPLICATE_SCAN`, `UNAUTHORIZED`, `INVALID_UID`, `BUSY`, `ATTENDANCE_ERROR` and `ERROR`. The ESP8266 maps these to friendlier LCD messages such as CHECK-IN SAVED, SHIFT COMPLETE, CARD NOT FOUND and PLEASE WAIT.
 
 ## Implemented behavior
 
