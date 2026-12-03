@@ -1,7 +1,3 @@
-// Requires the MFRC522 library.
-// Default assumes NodeMCU-style ESP8266 pins:
-// RC522 SDA/SS=D8, RST=D0, SCK=D5, MISO=D6, MOSI=D7, VCC=3.3V.
-
 #include <SPI.h>
 #include <MFRC522.h>
 
@@ -20,7 +16,7 @@ void setup() {
   Serial.println("RC522 UID TEST");
   Serial.print("Version register: 0x");
   Serial.println(reader.PCD_ReadRegister(reader.VersionReg), HEX);
-  Serial.println("Tap one RFID card/tag.");
+  Serial.println("Tap an RFID card.");
 }
 
 void loop() {
