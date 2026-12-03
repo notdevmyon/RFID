@@ -262,11 +262,28 @@ function setupProjectSheets() {
       sheet = ss.insertSheet(sheetName);
     }
 
-    if (sheet.getLastRow() === 0) {
+    const width = Math.max(1, sheet.getLastColumn());
+    const currentHeaders = sheet.getRange(1, 1, 1, width).getDisplayValues()[0]
+      .map(function (value) { return String(value || "").trim().toUpperCase(); });
+    const hasHeaders = currentHeaders.some(function (value) { return value !== ""; });
+
+    if (!hasHeaders) {
       sheet.getRange(1, 1, 1, SHEET_HEADERS[sheetName].length)
         .setValues([SHEET_HEADERS[sheetName]]);
-      sheet.setFrozenRows(1);
+    } else {
+      const missingHeaders = SHEET_HEADERS[sheetName].filter(function (header) {
+        return currentHeaders.indexOf(header.toUpperCase()) < 0;
+      });
+
+      // Add missing columns at the end. Existing headings and data are not replaced.
+      if (missingHeaders.length > 0) {
+        const nextColumn = Math.max(sheet.getLastColumn(), 1) + 1;
+        sheet.getRange(1, nextColumn, 1, missingHeaders.length)
+          .setValues([missingHeaders]);
+      }
     }
+
+    sheet.setFrozenRows(1);
   });
 
   const settingsSheet = ss.getSheetByName("Setting");
