@@ -25,6 +25,10 @@ Log in to GitHub, open the repository, choose **Code → Download ZIP**, extract
 6. Follow [Apps Script setup](backend/apps-script/README.md).
 7. Record actual outcomes in [Test results](testing/TEST-RESULTS.md).
 
+## Friend handoff folder
+
+A compact code-only handoff for sharing with a teammate is available in [`friend-share/`](friend-share/EXPLANATION.md). It contains the main firmware, diagnostic sketches, Apps Script backend, safe config template and one short explanation file.
+
 ## Source code
 
 - [Integrated ESP8266 sketch](firmware/esp8266/RFID_Attendance/RFID_Attendance.ino)
