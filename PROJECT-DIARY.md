@@ -47,6 +47,30 @@ This file is the source of truth for project progress. Add a dated entry after e
 
 ## Diary entries
 
+### 2026-12-03 — Project kickoff and repository inspection
+
+**Completed**
+- Confirmed access to the private GitHub repository `notdevmyon/RFID`.
+- Confirmed default branch is `main`.
+- Inspected the repository README, root directory, branch list and latest commit.
+- Confirmed the repository initially contained documentation only; no firmware or Apps Script source was present in the repository tree.
+- Recorded the hardware, spreadsheet plan, workflow and current development status.
+- Set up the project documentation structure.
+
+**Current findings**
+- Existing code that was started elsewhere still needs to be supplied or committed before it can be debugged.
+- Development environment is not installed/selected yet.
+- Wiring has not been verified from an actual board/module pin-label inspection.
+- No hardware test has been marked successful yet.
+
+**Next tasks**
+1. Identify the exact ESP8266 board variant and pin labels from a clear photo.
+2. Install Arduino IDE 2 and the ESP8266 board package.
+3. Recover and commit the team's existing firmware and Apps Script, if available.
+4. Test the ESP8266 alone over USB/Serial.
+5. Test RC522, LCD and buzzer individually before integrating.
+6. Agree on attendance edge cases before implementing final attendance logic.
+
 ### 2026-12-03 — Remote coding baseline created
 
 **Completed**
@@ -97,31 +121,6 @@ This file is the source of truth for project progress. Add a dated entry after e
 7. Compile and test the integrated sketch only after the individual modules pass.
 8. Send exact error logs and outcomes so the code can be updated.
 
-
-### 2026-12-03 — Project kickoff and repository inspection
-
-**Completed**
-- Confirmed access to the private GitHub repository `notdevmyon/RFID`.
-- Confirmed default branch is `main`.
-- Inspected the repository README, root directory, branch list and latest commit.
-- Confirmed the repository initially contained documentation only; no firmware or Apps Script source was present in the repository tree.
-- Recorded the hardware, spreadsheet plan, workflow and current development status.
-- Set up the project documentation structure.
-
-**Current findings**
-- Existing code that was started elsewhere still needs to be supplied or committed before it can be debugged.
-- Development environment is not installed/selected yet.
-- Wiring has not been verified from an actual board/module pin-label inspection.
-- No hardware test has been marked successful yet.
-
-**Next tasks**
-1. Identify the exact ESP8266 board variant and pin labels from a clear photo.
-2. Install Arduino IDE 2 and the ESP8266 board package.
-3. Recover and commit the team's existing firmware and Apps Script, if available.
-4. Test the ESP8266 alone over USB/Serial.
-5. Test RC522, LCD and buzzer individually before integrating.
-6. Agree on attendance edge cases before implementing final attendance logic.
-
 ### 2026-12-03 — Board analysis, firmware polish and breadboard guide
 
 **Completed**
@@ -134,6 +133,8 @@ This file is the source of truth for project progress. Add a dated entry after e
 - Removed line and block comments from the firmware, configuration template, diagnostic sketches and Apps Script source as requested.
 - Added `docs/BREADBOARD-SETUP.md` with the NodeMCU map, breadboard layout, staged connections, safety checks and Hinglish catboy walkthrough.
 - Added `docs/INSTALLATION-AND-FIRST-TEST.md` with Arduino IDE setup, the NodeMCU board profile, required libraries, USB port checks and the first upload.
+- Added a GitHub ZIP download link for copying the private project to a school PC or pendrive.
+- Clarified that Employee UID cells must be formatted as Plain text to preserve leading zeroes.
 - Updated hardware, development setup, firmware README and root README to link the new guides.
 
 **Current pin plan**
