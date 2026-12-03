@@ -211,6 +211,34 @@ This file is the source of truth for project progress. Add a dated entry after e
 - No secrets file was copied.
 - Firmware/hardware verification status is unchanged: not yet compiled or physically tested.
 
+### 2026-12-03 — Compare supplied tutorial ZIP with current system
+
+**Source inspected**
+- The uploaded ZIP contains `rfid_Attendance_copy_20260731103427.ino` and `Google_Script.txt`.
+- No actual video file was present in the ZIP.
+- The supplied sketch and Apps Script are for ESP32, not ESP8266.
+
+**Completed**
+- Compared hardware pin assignments, Arduino libraries, request format, Apps Script handlers, spreadsheet tabs/columns, attendance workflow, duplicate protection, settings, emails, LCD and buzzer feedback.
+- Added `docs/VIDEO-TUTORIAL-COMPARISON.md` with the detailed comparison and optional follow-up list.
+- Linked the comparison from README.
+
+**Main findings**
+- Tutorial uses ESP32-specific Wi-Fi/HTTP headers and GPIO assignments; it must not be mixed with this NodeMCU ESP8266 build.
+- Tutorial sends GET requests with UID in the URL and uses Apps Script doGet; current project uses HTTPS POST JSON with API key and doPost.
+- Tutorial uses ATTENDANCE/EMPLOYEE/SETTINGS/NEW_ID_FOUND and an 11-column attendance row; current project uses Attendance/Employee/Setting/New-User and the originally requested six attendance fields.
+- Tutorial's early-exit flag/status/remarks are not in the current schema. Current system records checkout and sends a configured warning email if worked time is below the threshold.
+- Tutorial contains a sendAttendanceEmail helper with a blank recipient, but the helper is not called by the attendance flow. Current backend has a conditional email call and configured recipient.
+- Tutorial's MODE setting is read but does not select a different threshold branch. Current project has an explicit DEMO_MODE switch.
+- Current backend uses LockService for concurrent updates and CacheService for short duplicate suppression. CacheService is best-effort and can evict entries before expiry, so persistent idempotency is a future hardening option.
+- The original project brief requested a warning email, not checkout prevention. Early-exit state and report columns remain optional until approved.
+
+**Decision**
+- Keep the existing ESP8266 + POST JSON + API-key architecture.
+- Do not copy the tutorial ESP32 pin map or GET-based Apps Script into this repository.
+- No attendance workflow code was changed as part of this comparison.
+
+
 ## Rules for future entries
 
 - Record only work actually completed and tests actually performed.
