@@ -1,0 +1,25 @@
+#pragma once
+
+#define WIFI_SSID "YOUR_WIFI_NAME"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+
+#define APPS_SCRIPT_URL "https://script.google.com/macros/s/DEPLOYMENT_ID/exec"
+#define API_KEY "CHANGE_ME_TO_A_RANDOM_SECRET_AT_LEAST_16_CHARS"
+
+#define DEVICE_NAME "SCHOOL-RFID-01"
+
+#define RFID_SS_PIN D8
+#define RFID_RST_PIN D0
+
+#define LCD_SDA_PIN D2
+#define LCD_SCL_PIN D1
+#define LCD_I2C_ADDRESS 0x27
+#define LCD_COLUMNS 16
+#define LCD_ROWS 2
+
+#define BUZZER_ENABLED 1
+#define BUZZER_PIN D4
+
+#define LOCAL_SCAN_COOLDOWN_MS 2500UL
+#define WIFI_CONNECT_TIMEOUT_MS 20000UL
+#define API_TIMEOUT_MS 15000
