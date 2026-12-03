@@ -1,14 +1,3 @@
-/**
- * RFID Attendance System — Google Apps Script backend
- *
- * Script Properties required:
- *   SPREADSHEET_ID = ID from the Google Spreadsheet URL
- *   API_KEY        = same random key configured in firmware/config.h
- *
- * Deploy as a Web App that executes as the project owner.
- * The ESP8266 sends POST JSON: { apiKey, uid, deviceId, action: "scan" }.
- */
-
 const APP_VERSION = "0.1.0";
 
 const SHEET_HEADERS = {
@@ -81,14 +70,14 @@ function doPost(e) {
     const timeZone = settings.TIME_ZONE || Session.getScriptTimeZone() || "Asia/Kolkata";
     const now = new Date();
     const dateKey = Utilities.formatDate(now, timeZone, "yyyy-MM-dd");
-    const cooldownSeconds = Math.min(60, Math.floor(Math.max(0, Number(settings.SCAN_COOLDOWN_SECONDS || 5))));
+    const cooldownSeconds = Math.min(60, Math.floor(numberSetting_(settings, "SCAN_COOLDOWN_SECONDS", 5)));
 
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(8000)) {
       return jsonOutput_({
         ok: false,
         status: "BUSY",
-        message: "System is busy. Please scan again."
+        message: "Please try again shortly."
       });
     }
 
@@ -150,7 +139,7 @@ function processAttendanceScan_(ss, settings, uid, now, dateKey, timeZone) {
     return {
       ok: true,
       status: "UNKNOWN_CARD",
-      message: "Ask admin to register card."
+      message: "Please ask admin to register this card."
     };
   }
 
@@ -169,7 +158,7 @@ function processAttendanceScan_(ss, settings, uid, now, dateKey, timeZone) {
     return {
       ok: true,
       status: "CHECKED_IN",
-      message: "Welcome " + shortName_(employee.name) + "."
+      message: "Welcome, " + shortName_(employee.name) + "!"
     };
   }
 
@@ -184,7 +173,7 @@ function processAttendanceScan_(ss, settings, uid, now, dateKey, timeZone) {
     return {
       ok: false,
       status: "ATTENDANCE_ERROR",
-      message: "Check-in record needs admin review."
+      message: "Please ask admin to review this record."
     };
   }
 
@@ -192,7 +181,7 @@ function processAttendanceScan_(ss, settings, uid, now, dateKey, timeZone) {
     return {
       ok: true,
       status: "ALREADY_COMPLETED",
-      message: "Attendance already complete."
+      message: "Today's attendance is complete."
     };
   }
 
@@ -206,10 +195,10 @@ function processAttendanceScan_(ss, settings, uid, now, dateKey, timeZone) {
 
   const demoMode = String(settings.DEMO_MODE || "FALSE").toUpperCase() === "TRUE";
   const requiredMinutes = demoMode
-    ? Math.max(0, Number(settings.DEMO_WORK_MINUTES || 0))
-    : Math.max(0, Number(settings.MIN_WORK_MINUTES || 0));
+    ? numberSetting_(settings, "DEMO_WORK_MINUTES", 1)
+    : numberSetting_(settings, "MIN_WORK_MINUTES", 0);
 
-  const emailEnabled = String(settings.EMAIL_ENABLED || "FALSE").toUpperCase() === "TRUE";
+  const emailEnabled = String(settings.EMAIL_ENABLED || "FALSE").trim().toUpperCase() === "TRUE";
   const warningAddress = String(settings.WARNING_EMAIL || "").trim();
   let warningEmail = null;
 
@@ -274,8 +263,6 @@ function setupProjectSheets() {
       const missingHeaders = SHEET_HEADERS[sheetName].filter(function (header) {
         return currentHeaders.indexOf(header.toUpperCase()) < 0;
       });
-
-      // Add missing columns at the end. Existing headings and data are not replaced.
       if (missingHeaders.length > 0) {
         const nextColumn = Math.max(sheet.getLastColumn(), 1) + 1;
         sheet.getRange(1, nextColumn, 1, missingHeaders.length)
@@ -436,6 +423,13 @@ function headerMap_(sheet) {
 function normalizeUid_(value) {
   const uid = String(value || "").replace(/[\s:-]/g, "").toUpperCase();
   return /^[0-9A-F]{8,20}$/.test(uid) ? uid : "";
+}
+
+function numberSetting_(settings, key, fallback) {
+  const raw = String(settings[key] === undefined ? "" : settings[key]).trim();
+  if (raw === "") return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
 function formatDuration_(minutes) {
