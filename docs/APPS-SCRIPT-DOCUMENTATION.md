@@ -1,61 +1,72 @@
 # Google Apps Script Backend
 
-**Status: Not implemented or inspected yet.** This document records the intended responsibilities. Update it as the actual script is developed and tested.
+**Initial source added:** `backend/apps-script/Code.gs`.
 
-## Role
+The backend connects the ESP8266 to Google Sheets. Follow `backend/apps-script/README.md` for deployment and Script Properties.
 
-Apps Script is the web API between the ESP8266 and Google Sheets. The ESP8266 should not connect directly to spreadsheet cells.
+## Request
 
-## Planned request operations
+The ESP8266 sends a JSON POST request:
 
-The exact request format will be chosen before implementation. The initial logical operations are:
+```json
+{
+  "apiKey": "LOCAL_SECRET",
+  "uid": "04A1B2C3",
+  "deviceId": "SCHOOL-RFID-01",
+  "action": "scan"
+}
+```
 
-- Identify a card UID.
-- Record check-in or check-out for a registered UID.
-- Add an unknown UID to New-User.
-- Read required settings where needed.
+The API key is never stored in the Git repository. It must match the Apps Script `API_KEY` Script Property and the local, Git-ignored firmware `config.h`.
 
-## Response requirements
+## Responses
 
-Return a predictable response that the ESP8266 can parse. Each response should include:
-- Whether the request succeeded.
-- A short status code, such as REGISTERED, UNKNOWN_CARD, CHECKED_IN, CHECKED_OUT or ERROR.
-- A human-readable message suitable for the LCD.
-- Optional relevant attendance values, such as worked duration.
+The current backend returns JSON with:
+- `ok`: whether the request was accepted.
+- `status`: a machine-readable result.
+- `message`: short LCD-friendly text.
 
-The exact JSON schema is not finalized.
+Current statuses include `CHECKED_IN`, `CHECKED_OUT`, `UNKNOWN_CARD`, `ALREADY_COMPLETED`, `DUPLICATE_SCAN`, `UNAUTHORIZED`, `INVALID_UID`, `BUSY` and `ERROR`.
 
-## Implementation requirements
+## Implemented behavior
 
-- Validate all input fields.
-- Normalize UID formatting consistently.
-- Avoid duplicate New-User entries.
-- Prevent duplicate check-in/check-out rows from rapid repeated requests.
-- Use a consistent date/time zone for attendance.
-- Calculate worked duration using real timestamps, not formatted display strings.
-- Handle missing employee records and malformed requests safely.
-- Do not expose stack traces or secrets in device responses.
-- Use LockService or another appropriate concurrency control when multiple requests could update the same attendance data.
-- Keep the deployed web app's access settings and URL documented without committing secrets.
+- Validates and normalizes RFID UIDs as hexadecimal strings.
+- Finds registered users by UID in Employee.
+- Stores unknown UIDs in New-User and updates their scan count/last-seen time.
+- Creates one Attendance row per UID per date.
+- First accepted scan records check-in.
+- Second accepted scan records check-out and calculates worked duration.
+- Later scans for a completed row return ALREADY_COMPLETED.
+- Uses a script lock while reading/updating attendance.
+- Uses a configurable short per-card cooldown to suppress accidental duplicate scans.
+- Reads normal/demo work duration and email settings from Setting.
+- Sends a warning email to the configured address after check-out when the completed duration is below the active threshold.
 
-## Email warnings
+## Configuration defaults
 
-The backend may send a warning when the completed worked duration is below the configured requirement. The team must decide whether this happens immediately at check-out and how Demo Mode affects the rule.
+The setup function adds initial defaults:
+- `MIN_WORK_MINUTES=0`: warnings are disabled until a normal threshold is configured.
+- `DEMO_MODE=FALSE`.
+- `DEMO_WORK_MINUTES=1`.
+- `EMAIL_ENABLED=FALSE`.
+- `WARNING_EMAIL=`.
+- `TIME_ZONE=Asia/Kolkata`.
+- `SCAN_COOLDOWN_SECONDS=5`.
 
-## Security and privacy
+The team must choose the real work duration and test the demo duration. These are configurable values, not final policy decisions.
 
-A deployed Apps Script web app is an internet-accessible endpoint depending on its deployment settings. Do not assume that an obscure URL alone provides strong authentication. We must decide on a simple request-authentication approach suitable for this school demo, without publishing the secret in Git. Do not store real personal records in test fixtures.
+## Known behavior / pending decisions
 
-## Test cases
+- The first accepted scan of a date is check-in; the next is check-out. More scans on that date do not start another shift.
+- A missed check-out remains incomplete; an administrator will need to correct it manually. There is no automatic overnight-shift handling yet.
+- The current cooldown default is 5 seconds.
+- Employee AVERAGE WORK TIME is stored but not used by the current threshold logic; the global Setting threshold is used.
+- Email is disabled by default.
+- The backend is a school-project baseline and has not yet been deployed or tested against the team's spreadsheet.
 
-- Registered UID lookup.
-- Unknown UID registration.
-- Duplicate unknown UID scan.
-- Check-in.
-- Check-out and worked-time calculation.
-- Rapid duplicate request.
-- Invalid/missing UID.
-- Invalid operation.
-- Missing or malformed settings.
-- Email warning threshold.
-- Demo Mode behavior.
+## Reliability and security notes
+
+- The backend uses LockService for attendance row updates.
+- The initial firmware uses BearSSL `setInsecure()`. HTTPS is encrypted, but the device does not validate the server certificate. Use a trusted network and synthetic data only until CA certificate validation is implemented.
+- The API key is an additional access check, not a substitute for TLS certificate verification.
+- Do not commit real email addresses, personal employee/student records, Wi-Fi credentials, Apps Script deployment secrets or API keys.
